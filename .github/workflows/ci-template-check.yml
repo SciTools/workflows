@@ -5,10 +5,17 @@ name: ci-template-check
 
 on:
   workflow_call:
+    secrets:
+      AUTH_APP_ID:
+        required: true
+      AUTH_APP_PRIVATE_KEY:
+        required: true
     inputs:
       pr_number:
         required: true
         type: number
+
+permissions: {}
 
 jobs:
   prompt-share:
@@ -16,24 +23,29 @@ jobs:
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
 
       - name: Checkout SciTools/.github
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: SciTools/.github
           path: SciTools.github
+          persist-credentials: false
 
       - name: Generate Token
         id: generate-token
-        uses: tibdex/github-app-token@3beb63f4bd073e61482598c45c71c1019b59b73a
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc
         with:
-          app_id: ${{ secrets.AUTH_APP_ID }}
-          private_key: ${{ secrets.AUTH_APP_PRIVATE_KEY }}
+          client-id: ${{ secrets.AUTH_APP_ID }}
+          private-key: ${{ secrets.AUTH_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
 
       - name: Set up Python
         # _templating_scripting.py only needs builtins to run.
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
 
       - name: Prompt author to update templates
         id: prompt_author

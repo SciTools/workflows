@@ -41,13 +41,14 @@ jobs:
 
     steps:
       - uses: actions/checkout@v6
-      - name: install requirements
-        run: |
-          source $CONDA/bin/activate base
-          conda update -n base --all
+      - uses: mamba-org/setup-micromamba@f457c30a868e4760d3a6fcea5f25dc655b8edf39
+        with:
+          environment-name: lock-tools
+          create-args: conda-lock
       - name: generate lockfile
+        shell: micromamba-shell {0}
         run: |
-          pipx run conda-lock -k explicit -p linux-64 -f requirements/${{matrix.python}}.yml
+          conda-lock --micromamba -k explicit -p linux-64 -f requirements/${{matrix.python}}.yml
           mv conda-linux-64.lock ${{matrix.python}}-linux-64.lock
       - name: output lockfile
         uses: actions/upload-artifact@v5

@@ -55,15 +55,17 @@ jobs:
           persist-credentials: false
 
       - name: install requirements
-        run: |
-          source $CONDA/bin/activate base
-          conda update -n base --all
+        uses: mamba-org/setup-micromamba@f457c30a868e4760d3a6fcea5f25dc655b8edf39
+        with:
+          environment-name: lock-tools
+          create-args: conda-lock
 
       - name: generate lockfile
+        shell: micromamba-shell {0}
         env:
           MATRIX_PYTHON: ${{ matrix.python }}
         run: |
-          pipx run conda-lock -k explicit -p linux-64 -f requirements/${MATRIX_PYTHON}.yml
+          conda-lock --micromamba -k explicit -p linux-64 -f requirements/${MATRIX_PYTHON}.yml
           mv conda-linux-64.lock ${MATRIX_PYTHON}-linux-64.lock
 
       - name: output lockfile
